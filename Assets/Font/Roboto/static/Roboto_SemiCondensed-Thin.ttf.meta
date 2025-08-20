@@ -1,0 +1,26 @@
+fileFormatVersion: 2
+guid: 150e788aea5b5664ba920b167edb20a6
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontName: Roboto SemiCondensed
+  fontNames:
+  - Roboto SemiCondensed
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 230743f43e0736046940bf8154ff4fd5, type: 3}
+  - {fileID: 12800000, guid: 1076509890f24d649806e9903664e814, type: 3}
+  - {fileID: 12800000, guid: d0e006895b53fa241a7a0074dfe74795, type: 3}
+  - {fileID: 12800000, guid: 04aba98c0625dc44bb14f7771dd84fd6, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

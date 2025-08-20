@@ -1,0 +1,27 @@
+fileFormatVersion: 2
+guid: bd7c1d5203512564c801a5bc905a8f38
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontName: Baron Neue
+  fontNames:
+  - Baron Neue
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: b6e3fc54a4edd074c90f30be3819bf6a, type: 3}
+  - {fileID: 12800000, guid: 466c90e4df31820409af5aed61e68717, type: 3}
+  - {fileID: 12800000, guid: e58422e67cbd94e458d234802a6cb69f, type: 3}
+  - {fileID: 12800000, guid: 72e77a2ad2ed62e419a553b8ac9c374c, type: 3}
+  - {fileID: 12800000, guid: d4d48bdbfc18e504eb256870dee42534, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
