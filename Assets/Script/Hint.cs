@@ -10,38 +10,20 @@ public class Hint : MonoBehaviour
     public GameObject hint;
     public GameObject dialogmenu;
     public Animator anim;
+    private CharacterTest character;
+    private Move player;
+    private CampFire campFire;
+    private void Start()
+    {
+        campFire =FindObjectOfType<CampFire>();
+        player = FindObjectOfType<Move>();
+        character = FindObjectOfType<CharacterTest>();
+    }
     void Update()
     {
-        if (dialogmenu.activeSelf)
+        if(character.dialogWindow.activeSelf || campFire.campFireMenu.activeSelf)
         {
-            hint.SetActive(false);
+            player.hint.SetTrigger("End");
         }
-    }
-    private void OnTriggerStay2D(Collider2D collision)
-    {
-        if(collision.gameObject.CompareTag("Player"))
-        {
-            hint.SetActive(true);
-            anim.SetTrigger("HintTrigger");
-            //anim.SetBool("Actvie", true);
-            text.text = stext;
-            Debug.Log("Подсказка");
-        }
-    }
-    private void OnTriggerExit2D(Collider2D collision)
-    {
-        if (collision.gameObject.CompareTag("Player"))
-        {
-            //anim.SetBool("Active", false);
-            anim.SetTrigger("end");
-            StartCoroutine(waitforend());
-        }
-    }
-    IEnumerator waitforend()
-    {
-        yield return new WaitForSeconds(2f);
-        anim.SetBool("Active", true);
-        hint.SetActive(false);
-        Destroy(gameObject);
     }
 }

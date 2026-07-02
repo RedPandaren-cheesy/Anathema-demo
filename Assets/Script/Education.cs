@@ -22,7 +22,7 @@ public class Education : MonoBehaviour
     {
         if(Input.GetKeyUp(KeyCode.Space))
         {
-            if (index >= 7)
+            if (index >= 9)
             {
                 Destroy(gameObject);
             }

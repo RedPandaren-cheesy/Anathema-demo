@@ -59,6 +59,7 @@ public class collisionObject : MonoBehaviour
             }
             if(explosion)
             {
+                player.hp -= dmg;
                 anim.SetTrigger("Explosion");
                 StartCoroutine(CollisionObject());
             }

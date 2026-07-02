@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -26,8 +27,40 @@ public class UIManager : MonoBehaviour
     public Move player;
     private bool clash = true;
     public bool start;
+    public Journal note;
+    public bool fastOpen;
     public void Update()
     {
+        if (player.activeQuests.Any(v => v.isActive))
+        {
+            for (byte i = 0; i < player.activeQuests.Count; i++)
+            {
+                note.titleText = player.activeQuests[i].title;
+                note.descriptionText = player.activeQuests[i].description;
+                note.progress = "Нужно: " + player.activeQuests[i].goal.currentAmount.ToString() + "/" + player.activeQuests[i].goal.requiredAmount.ToString();
+                note.goldReward = player.activeQuests[i].goldReward;
+                note.xpReward = player.activeQuests[i].xpReward;
+                note.gameObject.SetActive(true);
+                note.gameObject.SetActive(true);
+            }
+        }
+        else if (player.activeQuests.Any(v => v.returnQuest))
+        {
+            note.progress = "Выполнено";
+        }
+        else if (player.activeQuests.All(v => v.isActive == false))
+        {
+            note.titleText = "Отсутсвует";
+            note.descriptionText = null;
+            note.progress = null;
+            note.goldReward = 0;
+            note.gameObject.SetActive(false);
+            note.gameObject.SetActive(false);
+        }
+        if (Pmenu.activeSelf == false && startPmenu.activeSelf == false)
+        {
+            Time.timeScale = 1;
+        }
         if (player.Battle.activeSelf)
         {
             source.mute = true;
@@ -51,9 +84,10 @@ public class UIManager : MonoBehaviour
         {
             closedWindows[1].SetActive(false);
         }
-        if (player.fencing)
+        if (player.arcana)
         {
             closedWindows[2].SetActive(false);
+            closedWindows[3].SetActive(false);
         }
         if (textMenu.Length > 0)
         {
@@ -68,7 +102,7 @@ public class UIManager : MonoBehaviour
         {
             SceneManager.LoadScene(1);
         }
-        if (Input.GetKeyUp(KeyCode.Escape))
+        if (Input.GetKeyUp(KeyCode.Escape) || Input.GetKeyUp(KeyCode.BackQuote))
         {
             Pause();
         }
@@ -85,8 +119,6 @@ public class UIManager : MonoBehaviour
             }
         }
     }
-    //Resolution[] resolutions;
-    //public Dropdown[] resolutionDropdown;
     private void Start()
     {
         Screen.SetResolution(1920, 1080, true); // или false — если без фуллскрина
@@ -107,7 +139,7 @@ public class UIManager : MonoBehaviour
         float brightness = PlayerPrefs.GetFloat("Brightness", 0.5f);
         //int resolutionIndex = PlayerPrefs.GetInt("ResolutionIndex", resolutions.Length - 1);
         bool isFullScreen = PlayerPrefs.GetInt("FullScreen", 1) == 1;
-
+        fastOpen = PlayerPrefs.GetInt("FastOpen", 0) == 1;
         if (player.book)
         {
             slider[0].value = volume;
@@ -168,10 +200,14 @@ public class UIManager : MonoBehaviour
         Screen.fullScreen = fullscreen;
         PlayerPrefs.SetInt("FullScreen", fullscreen ? 1 : 0);
     }
-
+    public void SetFastOpen(bool fastopen)
+    {
+        fastOpen = fastopen;
+        PlayerPrefs.SetInt("FastOpen", fastopen ? 1 : 0);
+    }
     public void Exit()
     {
-        if (SceneManager.GetActiveScene().buildIndex != 0)
+        if (SceneManager.GetActiveScene().buildIndex != 0 && SceneManager.GetActiveScene().buildIndex != 7)
         {
             player.player.SavePlayer();
         }
@@ -193,8 +229,11 @@ public class UIManager : MonoBehaviour
     }
     public void SceneLoad(int Sceneid)
     {
-        player.player.SavePlayer();
-        id = Sceneid;
+        if(SceneManager.GetActiveScene().buildIndex != 7)
+        {
+            player.player.SavePlayer();
+            id = Sceneid;
+        }
         //deathMenuAnim.SetTrigger("DeathActive");
         fade.SetTrigger("ToFade");
         Time.timeScale = 1;
@@ -207,8 +246,16 @@ public class UIManager : MonoBehaviour
             Time.timeScale = 1;
             if (player.book)
             {
-                book.SetBool("Default", false);
-                book.SetTrigger("Close");
+                if (fastOpen)
+                {
+                    book.gameObject.SetActive(false);
+                    //book.SetBool("Default", true);
+                }
+                else
+                {
+                    book.SetBool("Default", false);
+                    book.SetTrigger("Close");
+                }
             }
             else
             {
@@ -218,11 +265,17 @@ public class UIManager : MonoBehaviour
         }
         else
         {
-            Debug.Log("Пауза");
             if (player.book)
             {
                 Pmenu.SetActive(true);
-                book.SetTrigger("Open");
+                if(fastOpen)
+                {
+                    book.SetBool("Default", true);
+                }
+                else
+                {
+                    book.SetTrigger("Open");
+                }
                 StartCoroutine(OpenEnum());
             }
             else
@@ -285,7 +338,10 @@ public class UIManager : MonoBehaviour
     IEnumerator RestartEnum()
     {
         yield return new WaitForSeconds(3f);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        player.hp = player.player.maxhp;
+        player.recources = 0;
+        player.player.SavePlayer();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
     IEnumerator Fade()
     {

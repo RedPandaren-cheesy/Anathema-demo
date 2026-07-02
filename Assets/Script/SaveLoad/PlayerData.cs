@@ -6,16 +6,14 @@ using UnityEngine;
 public class PlayerData
 {
     //События
+    public bool secondPhase;
     public bool firstTime;
     //Задания
     public List<QuestData> savedQuests = new List<QuestData>();
-    //public QuestGiver questGiver;
-    //public Quest[] quest;
     //Предметы
+    public bool firstQuestHasPlayed;
     public int[] itemLevel;
     public bool maxLight;
-    public bool book;
-    public bool fencing;
     public bool lizardkey;
     public bool Amphibianbag;
     public bool arcana;
@@ -25,21 +23,33 @@ public class PlayerData
     public int potion;
     public int potionLimit;
     //Сцена
+    public int previousSceneid;
     public int sceneid;
     //Навыки
     //GPT
     public List<SkillSlotData> skillSlotStates = new List<SkillSlotData>();
     public List<SkillSlotData> savedSkills = new List<SkillSlotData>();
     public SkillSlot[] allSkillslot;
+
     //GPT
     public int skillPoint;
+
     public int effectLevelIgnited;
     public int effectLevelPoisoned;
     public int effectLevelDisorentation;
     public int effectLevelBleed;
     public int effectLevelPiercingBlow;
+    public int vampiricSkillLevel;
+    public int frozenSkillLevel;
+    public int bloodyDischargeLevel;
+    public bool frostAttackFinal = false;
     public bool piercingBlowFinal = false;
+    public bool bluntImpactFinal = false;
+    public bool slashFinal = false;
+    public bool poisonedAttackFinal;
     //Характеристика
+    public int hpHeal;
+    public int resistHeal;
     public int dmg;
     public int maxhp;
     public int hp;
@@ -48,17 +58,36 @@ public class PlayerData
     public int coin;
     public int level;
     //Позиция
-    public float[] position;
+    public float xCampfire;
+    public float yCampfire;
+    public float zCampfire;
+
+    public bool storageKey;
+    //Диалоги
+    public bool[] firstDialogsSaver = new bool[7];
+    public bool[] campFiresSaver = new bool[14];
     public PlayerData(Player player)
     {
-        firstTime = player.moveplayer.firstTime;
+        //Vector3 vectorPosition = player.moveplayer.transform.position;
+        if(player.moveplayer.lastCampfire != null)
+        {
+            xCampfire = player.moveplayer.lastCampfire.transform.position.x;
+            yCampfire = player.moveplayer.lastCampfire.transform.position.y;
+            zCampfire = player.moveplayer.lastCampfire.transform.position.z;
+        }
+        firstTime = player.moveplayer.mainCameraa.firstTime;
         //Предметы
         itemLevel = new int[5];
+        itemLevel[0] = player.level[0];
+        itemLevel[1] = player.level[1];
+        itemLevel[2] = player.level[2];
+        itemLevel[3] = player.level[3];
+        itemLevel[4] = player.level[4];
+
         Amphibianbag = player.moveplayer.Amphibianbag;
         lizardkey = player.moveplayer.lizardkey;
-        book = player.moveplayer.book;
-        fencing = player.moveplayer.fencing;
         maxLight = player.moveplayer.maxLight;
+        storageKey = player.moveplayer.storageKey;
         //Задания
         foreach (Quest quest in player.moveplayer.activeQuests)
         {
@@ -67,12 +96,16 @@ public class PlayerData
 
         //activeQuests = player.moveplayer.activeQuests;
         //Ресурсы
+        firstQuestHasPlayed = player.moveplayer.firstQuestHasPlayed;
+        arcana = player.moveplayer.arcana;
         dagger = player.dagger;
         potion = player.potion;
         potionLimit = player.potionLimit;
         resources = player.moveplayer.recources;
         //Сцена
+        previousSceneid = player.previousSceneid;
         sceneid = player.sceneid;
+        secondPhase = player.moveplayer.mainCameraa.secondPhase;
         //Навыки
         //GPT
         foreach (SkillSlot slot in player.allSkillslot)
@@ -89,7 +122,6 @@ public class PlayerData
             };
             skillSlotStates.Add(slotData);
         }
-
         //GPT
 
         //allSkillslot = new SkillSlot[20];
@@ -102,14 +134,26 @@ public class PlayerData
         //}
         //}
         skillPoint = player.moveplayer.skillTreeManager.avaiblePoints;
+
         piercingBlowFinal = player.piercingBlowFinal;
+        bluntImpactFinal = player.bluntImpactFinal;
+        frostAttackFinal = player.frostAttackFinal;
+        poisonedAttackFinal = player.poisonedAttackFinal;
+        slashFinal = player.slashFinal;
+
         effectLevelBleed = player.effectLevelBleed;
         effectLevelPiercingBlow = player.effectLevelPiercingBlow;
         effectLevelDisorentation = player.effectLevelDisorentation;
-        effectLevelIgnited = player.effectLevelIgnited;
         effectLevelPoisoned = player.effectLevelPoisoned;
 
+        effectLevelIgnited = player.effectLevelIgnited;
+        frozenSkillLevel = player.frozenSkillLevel;
+        vampiricSkillLevel = player.vampiricSkillLevel;
+        bloodyDischargeLevel = player.bloodyDischargeLevel;
+
         //Характеристика
+        hpHeal = player.hpHeal;
+        resistHeal = player.resistHeal;
         level = player.moveplayer.level;
         needXp = player.moveplayer.needXp;
         coin = player.moveplayer.coin;
@@ -117,10 +161,14 @@ public class PlayerData
         hp = player.moveplayer.hp;
         maxhp = player.maxhp;
         dmg = player.dmg;
-        //Позиция
-        //position = new float[3];
-        //position[0] = player.moveplayer.transform.position.x;
-        //position[1] = player.moveplayer.transform.position.y;
-        //position[2] = player.moveplayer.transform.position.z;
+        //Диалоги
+        for (byte i = 0; i < player.moveplayer.dialogSaver.firstDialogsSaver.Length; i++)
+        {
+            firstDialogsSaver[i] = player.moveplayer.dialogSaver.firstDialogsSaver[i];
+        }
+        for (byte i = 0; i < player.moveplayer.dialogSaver.campFiresSaver.Length; i++)
+        {
+            campFiresSaver[i] = player.moveplayer.dialogSaver.campFiresSaver[i];
+        }
     }
 }

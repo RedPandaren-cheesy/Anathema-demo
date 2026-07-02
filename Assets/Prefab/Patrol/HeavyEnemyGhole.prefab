@@ -13,7 +13,6 @@ GameObject:
   - component: {fileID: 106222818581721444}
   - component: {fileID: 106222818581721443}
   - component: {fileID: 106222818581721442}
-  - component: {fileID: 106222818581721446}
   m_Layer: 0
   m_Name: HeavyEnemyGhole
   m_TagString: EnemyPatrol
@@ -107,10 +106,11 @@ MonoBehaviour:
   parent: {fileID: 0}
   enemyspawn: {fileID: 0}
   Location: {fileID: 0}
-  animator: {fileID: 106222818581721446}
+  animator: {fileID: 0}
   position: 0
   morePositions: 0
   bm: {fileID: 0}
+  colliderr: {fileID: 0}
   cameraa: {fileID: 0}
 --- !u!58 &106222818581721443
 CircleCollider2D:
@@ -224,25 +224,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!95 &106222818581721446
-Animator:
-  serializedVersion: 3
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 106222818581721440}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: fa126e6c08e9b854ca8574428d05a538, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorControllerStateOnDisable: 0
 --- !u!1 &106222819411464851
 GameObject:
   m_ObjectHideFlags: 0

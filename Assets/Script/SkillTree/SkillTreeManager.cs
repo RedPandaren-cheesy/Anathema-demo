@@ -6,10 +6,11 @@ using UnityEngine;
 using UnityEngine.UI;
 public class SkillTreeManager : MonoBehaviour
 {
+    private UIManager uiManager;
     public SkillSlot[] skillSlots;
     public Text pointsText;
     public int avaiblePoints;
-    public SkillSlot[] allSkillSlots;//GPT
+    //public SkillSlot[] allSkillSlots;//GPT
     private void OnEnable()
     {
         SkillSlot.OnAbilityPointSpent += HandleAbilityPointsSpent;
@@ -26,6 +27,25 @@ public class SkillTreeManager : MonoBehaviour
         pointsText.text = "Очки навыков: " + avaiblePoints;
     }
     //GPT
+    public void RefreshSkills()
+    {
+        Debug.Log("REFRESH");
+        foreach (SkillSlot skillSlot in skillSlots)
+        {
+            if (skillSlot.currentLevel > 0)
+            {
+                avaiblePoints += skillSlot.currentLevel;
+            }
+        }
+        foreach (SkillSlot skillSlot in skillSlots)
+        {
+            skillSlot.currentLevel = 0;
+            skillSlot.isUnlocked = false;
+            skillSlot.UpdateUI();
+        }
+        //avaiblePoints += uiManager.player.level;
+    }
+    /*
     public void LoadSkills(List<SkillSlotData> savedSkills)
     {
         foreach (SkillSlot slot in allSkillSlots)
@@ -62,6 +82,7 @@ public class SkillTreeManager : MonoBehaviour
         } while (progress);
     }
     //GPT
+    */
     private void HandleAbilityPointsSpent(SkillSlot skillSlot)
     {
         if(avaiblePoints > 0)
@@ -84,6 +105,7 @@ public class SkillTreeManager : MonoBehaviour
     }
     private void Start()
     {
+        uiManager = GetComponent<UIManager>();
         foreach (SkillSlot slot in skillSlots)
         {
             //slot.skillButton.onClick.AddListener(slot.TryUpgradeSkill);

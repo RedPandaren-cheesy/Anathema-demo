@@ -5,11 +5,12 @@ using JetBrains.Annotations;
 
 public static class SaveSystem
 {
-    public static void SavePlayer(Player player)
+
+    public static void SavePlayer(Player player, int currentSlot)
     {
         BinaryFormatter formatter = new BinaryFormatter();
 
-        string path = Application.persistentDataPath + "/player.SaveFile";
+        string path = Application.persistentDataPath + $"/player.SaveFile{currentSlot}.save";
         FileStream streem = new FileStream(path, FileMode.Create);
 
         PlayerData data = new PlayerData(player);
@@ -18,9 +19,10 @@ public static class SaveSystem
         streem.Close();
 
     }
-    public static PlayerData LoadPlayer()
+    public static PlayerData LoadPlayer(int SaveSlot)
     {
-        string path = Application.persistentDataPath + "/player.SaveFile";
+        string path = Application.persistentDataPath + $"/player.SaveFile{SaveSlot}.save"; 
+        FileInfo file = new FileInfo(path);
         if (File.Exists(path))
         {
             BinaryFormatter formatter = new BinaryFormatter();

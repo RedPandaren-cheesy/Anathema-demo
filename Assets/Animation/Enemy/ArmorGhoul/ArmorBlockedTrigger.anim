@@ -22,13 +22,13 @@ AnimationClip:
     - time: 0
       value: {fileID: -6334953098783981005, guid: 1ac76746d2e84444c9d2d5a0cf9a3491,
         type: 3}
-    - time: 0.28333333
+    - time: 0.23333333
       value: {fileID: -3653974222288655371, guid: 1ac76746d2e84444c9d2d5a0cf9a3491,
         type: 3}
-    - time: 0.55
+    - time: 0.43333334
       value: {fileID: 4084649463765066419, guid: 1ac76746d2e84444c9d2d5a0cf9a3491,
         type: 3}
-    - time: 0.8333333
+    - time: 0.6666667
       value: {fileID: -5114900619958870192, guid: 1ac76746d2e84444c9d2d5a0cf9a3491,
         type: 3}
     - time: 1

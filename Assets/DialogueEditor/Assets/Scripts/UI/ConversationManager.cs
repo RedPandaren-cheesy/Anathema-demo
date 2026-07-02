@@ -164,8 +164,8 @@ namespace DialogueEditor
             if (OnConversationEnded != null)
                 OnConversationEnded.Invoke();
             //
-            cameraa.zoom = false;
-            player.blocked = false;
+            //cameraa.zoom = false;
+            //player.blocked = false;
             //
         }
 

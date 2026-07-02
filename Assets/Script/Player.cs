@@ -4,460 +4,345 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using System.Linq;
+using System.IO;
 
-public class Player : Unit
+public class Player : Ability
 {
+    public Vector3 campfire;
+    public int currentSaveSlot;
+
     public SkillSlot[] allSkillslot;
     public int sceneid;
+    public int previousSceneid;
 
-    public Text actionsText;
     //private int needXp = 50;
     //public int skillPoint;
 
-    public int dagger;
-    public int potion;
-    public int potionLimit = 3;
 
     public int[] level;
     public Text[] textResources;
     public Text textAcana;
-    public Slider arcanaslider;
-    public static int resistAttack = 20;
-    public Animator anim;
+    public Slider[] sliders;
+    //public Slider arcanaslider;
     public Move moveplayer;
-    public GameObject[] attackButtons;
-    [SerializeField] public bool final = true;
+    public Button[] attackButtons;
+    public Button[] arcanaButtons;
+    public ParticleSystem[] arcanaParticle;
+    private void Awake()
+    {
+        if (sceneid == 0)
+        {
+            sceneid = 1;
+        }
+        currentSaveSlot = PlayerPrefs.GetInt("SaveSlot");
+        Debug.Log("CurrentSaveSlot" + currentSaveSlot); 
+    }
     public void SavePlayer()
     {
         Debug.Log("Сохранение");
-        //SaveSystem.SavePlayerAuto(this);
-        SaveSystem.SavePlayer(this);
+        SaveSystem.SavePlayer(this, currentSaveSlot);
 
     }
-
+    public void GiveSaveSlotIndex(int saveSlotIndex)
+    {
+        currentSaveSlot = saveSlotIndex;
+        PlayerPrefs.SetInt("SaveSlot", saveSlotIndex);
+        Debug.Log("CurrentSaveSlot" + currentSaveSlot);
+    }
+    public void ResetSave(int slot)
+    {
+        SaveSystem.SavePlayer(this, slot);
+    }
     public void LoadPlayer()
     {
-        Debug.Log("Загрузка");
-        PlayerData data = SaveSystem.LoadPlayer();
-        //Задания
-        List<Quest> loadedQuests = new List<Quest>();
-        foreach (QuestData questData in data.savedQuests)
+        //moveplayer.MainCameraa.StartFade();
+        currentSaveSlot = PlayerPrefs.GetInt("SaveSlot");
+        string path = Application.persistentDataPath + $"/player.SaveFile{currentSaveSlot}.save";
+        if (SceneManager.GetActiveScene().buildIndex != 0 && File.Exists(path))
         {
-            Quest quest = new Quest();
-            quest.isActive = questData.isActive;
-            quest.returnQuest = questData.returnQuest;
-            quest.title = questData.title;
-            quest.description = questData.description;
-            quest.xpReward = questData.xpReward;
-            quest.goldReward = questData.goldReward;
-
-            // Восстанавливаем цель квеста
-            QuestGoal goal = new QuestGoal();
-            goal.goalType = questData.goalData.goalType;
-            goal.requiredAmount = questData.goalData.requiredAmount;
-            goal.currentAmount = questData.goalData.currentAmount;
-            quest.goal = goal;
-
-            loadedQuests.Add(quest);
-        }
-        moveplayer.activeQuests = loadedQuests;
-
-        //PlayerData data = SaveSystem.LoadLastSave();
-        sceneid = data.sceneid;//Айди сцены равен айди сохранения
-        Debug.Log("Id: " + sceneid);
-        if (SceneManager.GetActiveScene().buildIndex == 0)
-        {
-            Debug.Log("Загрузка сцены");
-            SceneManager.LoadScene(sceneid);
-        }
-        //SceneManager.LoadScene(sceneid);
-        //События
-        moveplayer.firstTime = data.firstTime;
-        //moveplayer.MainCameraa.firstTime = data.firstTime;
-        //Прокачка
-        level[0] = data.itemLevel[0];
-        level[1] = data.itemLevel[1];
-        level[2] = data.itemLevel[2];
-        level[3] = data.itemLevel[3];
-        level[4] = data.itemLevel[4];
-        //Предметы
-        moveplayer.Amphibianbag = data.Amphibianbag;
-        moveplayer.lizardkey = data.lizardkey;
-        moveplayer.book = data.book;
-        moveplayer.fencing = data.fencing;
-        moveplayer.maxLight = data.maxLight;
-        moveplayer.arcana = data.arcana;
-        //Ресурсы
-        moveplayer.recources = data.resources;
-        dagger = data.dagger;
-        potion = data.potion;
-        potionLimit = data.potionLimit;
-        //Навыки
-        moveplayer.skillTreeManager.avaiblePoints = data.skillPoint;
-        piercingBlowFinal = data.piercingBlowFinal;
-        effectLevelBleed = data.effectLevelBleed;
-        effectLevelPiercingBlow = data.effectLevelPiercingBlow;
-        effectLevelDisorentation = data.effectLevelDisorentation;
-        effectLevelIgnited = data.effectLevelIgnited;
-        effectLevelPoisoned = data.effectLevelPoisoned;
-
-        //GPT
-        foreach (SkillSlotData dataSlot in data.savedSkills)
-        {
-            SkillSlot slot = allSkillslot.FirstOrDefault(s => s.skillID == dataSlot.skillID);
-            if (slot != null)
+            
+            PlayerData data = SaveSystem.LoadPlayer(currentSaveSlot);
+            sceneid = data.sceneid;
+            if (sceneid != SceneManager.GetActiveScene().buildIndex && SceneManager.GetActiveScene().buildIndex != 7)
             {
-                slot.currentLevel = dataSlot.currentLevel;
-                slot.isUnlocked = dataSlot.isUnlocked;
-                slot.UpdateUI(); // 🔥 ОБЯЗАТЕЛЕН!
-                slot.SendMessage("Unlock", SendMessageOptions.DontRequireReceiver);
+                SceneManager.LoadScene(sceneid);
             }
+            if (sceneid == 7 && previousSceneid != 2)
+            {
+                sceneid = 2;
+            }
+            if (sceneid == 0)
+            {
+                sceneid = 1;
+            }
+            //События
+            moveplayer.firstTime = data.firstTime;
+            //Прокачка
+            level[0] = data.itemLevel[0];
+            level[1] = data.itemLevel[1];
+            level[2] = data.itemLevel[2];
+            level[3] = data.itemLevel[3];
+            level[4] = data.itemLevel[4];
+            //Предметы
+            moveplayer.Amphibianbag = data.Amphibianbag;
+            moveplayer.lizardkey = data.lizardkey;
+            moveplayer.maxLight = data.maxLight;
+            moveplayer.arcana = data.arcana;
+            moveplayer.firstQuestHasPlayed = data.firstQuestHasPlayed;
+            //Ресурсы
+            moveplayer.storageKey = data.storageKey;
+            moveplayer.recources = data.resources;
+            dagger = data.dagger;
+            potion = data.potion;
+            potionLimit = data.potionLimit;
+            //Навыки
+            moveplayer.skillTreeManager.avaiblePoints = data.skillPoint;
+            piercingBlowFinal = data.piercingBlowFinal;
+            bluntImpactFinal = data.bluntImpactFinal;
+            frostAttackFinal = data.frostAttackFinal;
+            poisonedAttackFinal = data.poisonedAttackFinal;
+            slashFinal = data.slashFinal;
+            effectLevelBleed = data.effectLevelBleed;
+            effectLevelPiercingBlow = data.effectLevelPiercingBlow;
+            effectLevelDisorentation = data.effectLevelDisorentation;
+            effectLevelPoisoned = data.effectLevelPoisoned;
+
+            effectLevelIgnited = data.effectLevelIgnited;
+            frozenSkillLevel = data.frozenSkillLevel;
+            vampiricSkillLevel = data.vampiricSkillLevel;
+            bloodyDischargeLevel = data.bloodyDischargeLevel;
+
+            moveplayer.mainCameraa.firstTime = data.firstTime;
+            moveplayer.mainCameraa.secondPhase = data.secondPhase;
+            //Задания
+            List<Quest> loadedQuests = new List<Quest>();
+            foreach (QuestData questData in data.savedQuests)
+            {
+                Quest quest = new Quest();
+                quest.isActive = questData.isActive;
+                quest.returnQuest = questData.returnQuest;
+                quest.title = questData.title;
+                quest.description = questData.description;
+                quest.xpReward = questData.xpReward;
+                quest.goldReward = questData.goldReward;
+
+                // Восстанавливаем цель квеста
+                QuestGoal goal = new QuestGoal();
+                goal.goalType = questData.goalData.goalType;
+                goal.requiredAmount = questData.goalData.requiredAmount;
+                goal.currentAmount = questData.goalData.currentAmount;
+                quest.goal = goal;
+
+                loadedQuests.Add(quest);
+            }
+            moveplayer.activeQuests = loadedQuests;
+            //GPT
+            foreach (SkillSlotData dataSlot in data.savedSkills)
+            {
+                SkillSlot slot = allSkillslot.FirstOrDefault(s => s.skillID == dataSlot.skillID);
+                if (slot != null)
+                {
+                    slot.currentLevel = dataSlot.currentLevel;
+                    slot.isUnlocked = dataSlot.isUnlocked;
+                    slot.UpdateUI(); 
+                    slot.SendMessage("Unlock", SendMessageOptions.DontRequireReceiver);
+                }
+            }
+            //Характеристик
+
+            hpHeal += data.hpHeal;
+            resistHeal += data.resistHeal;
+            moveplayer.level = data.level;
+            moveplayer.needXp = data.needXp;
+            moveplayer.coin = data.coin;
+            xp = data.xp;
+            moveplayer.xp = data.xp;
+            moveplayer.hp = data.hp;
+            maxhp = data.maxhp;
+            dmg = data.dmg;
+            //Позиция
+            previousSceneid = data.previousSceneid;
+            if (SceneManager.GetActiveScene().buildIndex == 0)
+            {
+                campfire.x = 0;
+                campfire.y = 0;
+                campfire.z = 0;
+            }
+            else
+            {
+                campfire.x = data.xCampfire;
+                campfire.y = data.yCampfire;
+                campfire.z = data.zCampfire;
+            }
+            //Диалоги
+            for (byte i = 0; i < moveplayer.dialogSaver.firstDialogsSaver.Length; i++)
+            {
+                moveplayer.dialogSaver.firstDialogsSaver[i] = data.firstDialogsSaver[i];
+            }
+            for (byte i = 0; i < moveplayer.dialogSaver.campFiresSaver.Length; i++)
+            {
+                moveplayer.dialogSaver.campFiresSaver[i] = data.campFiresSaver[i];
+            }
+            //moveplayer.lastCampfire = data.lastCampfire;
         }
-
-        //GPT
-
-        //Характеристика
-        moveplayer.level = data.level;
-        moveplayer.needXp = data.needXp;
-        moveplayer.coin = data.coin;
-        xp = data.xp;
-        moveplayer.hp = data.hp;
-        maxhp = data.maxhp;
-        dmg = data.dmg;
-        //Позиция
-        moveplayer.transform.position = moveplayer.lastCampfire.position;
-        //Vector3 position;
-        //position.x = data.position[0];
-        //position.y = data.position[1];
-        //position.z = data.position[2];
-    }
-
-
-    //public void LoadFromSave()
-    //{
-    //SaveSystem.LoadLastSaveAndScene();
-    //}
-
-    public void heal()
-    {
-        if (potion >= 1)
+        else if(File.Exists(path) == false)
         {
-            anim.SetTrigger("Heal");
-            actionsText.text = "Игрок:Восстанавливает здоровье";
-            hp += hpHeal;
-            potion -= 1;
-            battleManager.NextTurn();
+            Debug.Log("InPlayer");
+            SavePlayer();
         }
     }
+    public GameObject bloodSwordMenu;
     public override void unitUpdate()
     {
-        textResources[0].text = potion.ToString() + "/" + potionLimit.ToString();
-        textResources[1].text = dagger.ToString() + "/5";
-        if (hp <= 0)
+        if (sceneid == 0)
         {
-            StartCoroutine(Death());
-            anim.SetTrigger("Death");
+            sceneid = 1;
         }
+        if (targetUnit.hp <= 300 && bloodSwordMenu != null && targetUnit != null)
+        {
+            bloodSwordMenu.SetActive(true);
+        }
+        attackButtons[0].interactable = (stamina>= 60 && slashFinal) || (stamina >= 35 && slashFinal == false);
+        attackButtons[1].interactable = piercingBlowFinal && final || (stamina >= 25);
+        attackButtons[2].interactable = (stamina >= 40 && bluntImpactFinal) || (stamina >= 35 && bluntImpactFinal == false);
+        attackButtons[3].interactable = dagger >= 1;
+        attackButtons[4].interactable = stamina >= 20;
+        attackButtons[5].interactable = potion >= 1;
+
+        switch (arcana)
+        {
+            case 20:
+                arcanaButtons[0].interactable = true;
+                arcanaParticle[0].Play();
+                if(frostAttackFinal == false)
+                {
+                    arcanaButtons[1].interactable = true;
+                    arcanaParticle[1].Play();
+                }
+                break;
+            case 30:
+                arcanaButtons[2].interactable = arcana >= 30;
+                arcanaParticle[2].Play();
+                break;
+            case 35:
+                if (frostAttackFinal == true)
+                {
+                    arcanaButtons[1].interactable = true;
+                    arcanaParticle[1].Play();
+                }
+                break;
+            case 40:
+                arcanaButtons[3].interactable = arcana >= 30;
+                arcanaParticle[3].Play();
+                break;
+        }
+
+        if (stamina >= 60 && slashFinal)
+        {
+            attackButtons[0].interactable = true;
+        }
+        else
+        {
+            attackButtons[0].interactable = false;
+        }
+        if (stamina >= 35)
+        {
+            attackButtons[0].interactable = true;
+        }
+        else
+        {
+            attackButtons[0].interactable = false;
+        }
+        sliders[0].value = stamina;
+        sliders[0].maxValue = maxStamina;
+        sliders[1].value = arcana;
+        sliders[1].maxValue = arcanaMax;
+        textResources[0].text = potion.ToString() + "/" + potionLimit.ToString();
+        textResources[1].text = dagger.ToString() + "/6";
+        textResources[2].text = resist.ToString();
+        //textResources[2].text = heart.ToString();
         if (blocked)
         {
             anim.SetBool("ProtectIdle", true);
         }
         else
         {
-            //anim.SetBool("ProtectIdle", false);
             anim.SetBool("Idle", true);
         }
         textStamina.text = stamina.ToString();
         textHP.text = hp.ToString();
         textAcana.text = arcana.ToString();
-        resistSlider.value = resist;
-        arcanaslider.value = arcana;
         hpslider.value = hp;
         hpslider.maxValue = maxhp;
-        staminaslider.value = stamina;
         if(effectLevelBleed >= 1)
         {
-            attackButtons[0].SetActive(true);
+            attackButtons[0].gameObject.SetActive(true);
         }
-        if (effectLevelPiercingBlow >= 0)
+        else
         {
-            attackButtons[1].SetActive(true);
+            attackButtons[0].gameObject.SetActive(false);
         }
-        if (effectLevelDisorentation >= 0)
+        if (effectLevelPiercingBlow >= 1)
         {
-            attackButtons[2].SetActive(true);
+            attackButtons[1].gameObject.SetActive(true);
+        }
+        else
+        {
+            attackButtons[1].gameObject.SetActive(false);
+        }
+        if (effectLevelDisorentation >= 1)
+        {
+            attackButtons[2].gameObject.SetActive(true);
+        }
+        else
+        {
+            attackButtons[2].gameObject.SetActive(false);
         }
         if (effectLevelPoisoned >= 1)
         {
-            attackButtons[3].SetActive(true);
+            attackButtons[3].gameObject.SetActive(true);
         }
+        else
+        {
+            attackButtons[3].gameObject.SetActive(false);
+        }
+
+        if(effectLevelIgnited >= 1)
+        {
+            arcanaButtons[0].gameObject.SetActive(true);
+        }
+        else
+        {
+            arcanaButtons[0].gameObject.SetActive(false);
+        }
+        if (frozenSkillLevel >= 1)
+        {
+            arcanaButtons[1].gameObject.SetActive(true);
+        }
+        else
+        {
+            arcanaButtons[1].gameObject.SetActive(false);
+        }
+        if(vampiricSkillLevel >= 1)
+        {
+            arcanaButtons[2].gameObject.SetActive(true);
+        }
+        else
+        {
+            arcanaButtons[2].gameObject.SetActive(false);
+        }
+        if(bloodyDischargeLevel >= 1)
+        {
+            arcanaButtons[3].gameObject.SetActive(true);
+        }
+        else
+        {
+            arcanaButtons[3].gameObject.SetActive(false);
+        }
+        
         if (stamina >= 100)
         {
             stamina = 100;
         }
-    }
-    public void IgnitedAttack()
-    {
-        if (arcana >= 20)
-        {
-            arcana -= 20;
-            Miss = Random.Range(0, missMax);
-            actionsText.text = "Игрок:Промах";
-            if (Miss >= 15)
-            {
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.IncreaseEffect(Effects.IGNITED, effectLevelIgnited++);
-            }
-            battleManager.NextTurn();
-        }
-    }
-    public void FrostAttack()
-    {
-        if(arcana >= 20)
-        {
-            arcana -= 20;
-            Miss = Random.Range(0, missMax);
-            actionsText.text = "Игрок:Промах";
-            if (Miss >= 15)
-            {
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.IncreaseEffect(Effects.FROZEN, 2);
-            }
-            battleManager.NextTurn();
-        }
-    }
-    public void InfectionAttack()
-    {
-        if(arcana >= 40)
-        {
-            arcana -= 40;
-            Miss = Random.Range(0, missMax);
-            actionsText.text = "Игрок:Промах";
-            if (Miss >= 15)
-            {
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.hp -= (int)(battleManager.enemy.maxhp * 0.15f);
-            }
-            battleManager.NextTurn();
-        }
-    }
-    public void AlternativeInfectionAttack()
-    {
-        if (arcana >= 50)
-        {
-            arcana -= 50;
-            Miss = Random.Range(0, missMax);
-            actionsText.text = "Игрок:Промах";
-            if (Miss >= 15)
-            {
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.IncreaseEffect(Effects.INFECTRED, 2);
-            }
-            battleManager.NextTurn();
-        }
-    }
-    public void VampiricAttack()
-    {
-        if (arcana >= 30)
-        {
-            stamina -= 30;
-            Miss = Random.Range(0, missMax);
-            anim.SetTrigger("VampiricAttack");
-            actionsText.text = "Игрок:Промах";
-            if (Miss >= 10)
-            {
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.Damage(20);
-                hp += 20;
-            }
-            battleManager.NextTurn();
-        }
-    }
-    public void ArcanicAdrenaline()
-    {
-        if(arcana >= 10 && healResource)
-        {
-            arcana -= 10;
-            stamina += 40;
-            healResource = false;
-        }
-    }
-    public void BloodTransfusion()
-    {
-        if(hp >= 20 && healResource)
-        {
-            hp -= 20;
-            arcana += 60;
-        }
-    }
-    public void Attack()
-    {
-        if (stamina >= 20)
-        {
-            stamina -= 20;
-            Miss = Random.Range(0, missMax);
-            anim.SetTrigger("DefaultAttack");
-            actionsText.text = "Игрок:Промах";
-            if (Miss >= 15)
-            {
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.Damage(dmg);
-            }
-            battleManager.NextTurn();
-        }
-    }
-
-    public void Block()
-    {
-        anim.SetTrigger("TakeProtect");
-        actionsText.text = "Герой: Ставит блок";
-        battleManager.NextTurn();
-        stamina += 15;
-        StartCoroutine(WaitForBlock());
-    }
-
-    public void Restorestamina()
-    {
-        anim.SetTrigger("Rest");
-        actionsText.text = "Игрок:Переводит дух";
-        stamina += restoredStamina;
-        battleManager.NextTurn();
-    }
-
-    public void Slash()
-    {
-        if (stamina >= 60 && slashFinal)
-        {
-            actionsText.text = "Игрок:Промах";
-            anim.SetTrigger("SlashAttack");
-            stamina -= 35;
-            Miss = Random.Range(0, missMax);
-            int d20 = Random.Range(0, 20);
-            if (Miss >= 5)
-            {
-                actionsText.text = "Игрок:Попадание " + d20;
-                battleManager.enemy.Damage(80 + d20);
-            }
-            battleManager.NextTurn();
-        }
-        else if (stamina >= 35)
-        {
-            actionsText.text = "Игрок:Промах";
-            anim.SetTrigger("SlashAttack");
-            stamina -= 35;
-            Miss = Random.Range(0, missMax);
-            if (Miss >= 15) //&& battleManager.enemy)
-            {
-                battleManager.enemy.Damage(0);
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.IncreaseEffect(Effects.BLEED, 2);
-            }
-            battleManager.NextTurn();
-        }
-    }
-
-    public void Piercingblow()
-    {
-        if (piercingBlowFinal && final)
-        {
-            Miss = Random.Range(0, missMax);
-            actionsText.text = "Игрок:Промах";
-            if (Miss >= 21)
-            {
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.resist -= resistAttack * effectLevelPiercingBlow;
-                battleManager.enemy.Damage(dmg);
-            }
-            final = false;
-        }
-        else if (stamina >= 25)
-        {
-            Miss = Random.Range(0, missMax);
-            actionsText.text = "Игрок:Промах";
-            stamina -= 25;
-            if (Miss >= 21)
-            {
-                actionsText.text = "Игрок:Попадание";
-                anim.SetTrigger("DefaultAttack");
-                battleManager.enemy.resist -= resistAttack * effectLevelPiercingBlow;
-                battleManager.enemy.Damage(dmg);
-            }
-            battleManager.NextTurn();
-        }
-    }
-
-    public void PoisonedAttack()
-    {
-        if(poisonedAttackFinal && dagger == 1)
-        {
-            Miss = Random.Range(0, missMax);
-            if (Miss >= 10)
-            {
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.IncreaseEffect(Effects.POISONED, 4);
-            }
-            battleManager.NextTurn();
-        }
-        if (dagger == 1)
-        {
-            anim.SetTrigger("PoisonedAttack");
-            actionsText.text = "Игрок:Промах";
-            stamina -= 25;
-            Miss = Random.Range(0, missMax);
-            if (Miss >= 20)
-            {
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.IncreaseEffect(Effects.POISONED, 2);
-            }
-            battleManager.NextTurn();
-        }
-    }
-
-    public void BluntImpact()
-    {
-        if(bluntImpactFinal && stamina == 40)
-        {
-            anim.SetTrigger("BluntImpact");
-            actionsText.text = "Игрок:Промах";
-            stamina -= 30;
-            Miss = Random.Range(0, missMax);
-            if (Miss >= 10)
-            {
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.IncreaseEffect(Effects.DISORENTATION, 4);
-            }
-            battleManager.NextTurn();
-        }
-        if (stamina >= 30)
-        {
-            anim.SetTrigger("BluntImpact");
-            actionsText.text = "Игрок:Промах";
-            stamina -= 30;
-            Miss = Random.Range(0, missMax);
-            if (Miss >= 10)
-            {
-                actionsText.text = "Игрок:Попадание";
-                battleManager.enemy.IncreaseEffect(Effects.DISORENTATION, 2);
-            }
-            battleManager.NextTurn();
-        }
-    }
-    IEnumerator Death()
-    {
-        yield return new WaitForSeconds(3f);
-        moveplayer.deathMenu.SetActive(true);
-    }
-    IEnumerator WaitForBlock()
-    {
-        yield return new WaitForSeconds(1f);
-        anim.SetBool("Idle",false);
-        anim.SetBool("ProtectIdle", true);
-        blocked = true;
-        resist += resistHeal;
-    }
-    IEnumerator AttackReload()
-    {
-        yield return new WaitForSeconds(2f);
-        battleManager.NextTurn();
     }
 }

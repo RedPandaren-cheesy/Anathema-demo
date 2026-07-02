@@ -20,6 +20,7 @@ public class SkillSlot : MonoBehaviour
 
     public static event Action<SkillSlot> OnAbilityPointSpent;
     public static event Action<SkillSlot> OnSkillMaxed;
+    private SkillTreeManager skillManager;
     private void OnValidate()
     {
         if(skillSO != null && skillLevelText != null)
@@ -27,11 +28,23 @@ public class SkillSlot : MonoBehaviour
             UpdateUI(); 
         }
     }
+    private void Update()
+    {
+        if (prerequisiteSkillSlots.Count == 0)
+        {
+            Unlock();
+        }
+    }
+    private void Start()
+    {
+        skillManager = FindObjectOfType<SkillTreeManager>();
+    }
 
     public void TryUpgradeSkill()
     {
-        if(isUnlocked && currentLevel < skillSO.maxlevel)//условие
+        if(isUnlocked && skillManager.avaiblePoints >= skillSO.maxlevel)//условие
         {
+            Debug.Log("TryUpgrade ");
             currentLevel++;//Повышение уровня?
             //NotTested
             OnAbilityPointSpent?.Invoke(this);
@@ -73,8 +86,12 @@ public class SkillSlot : MonoBehaviour
         if(isUnlocked)
         {
             skillButton.interactable = true;
-            skillLevelText.text = currentLevel.ToString() + "/" + skillSO.maxlevel.ToString(); 
+            skillLevelText.text = "Нужно: " + skillSO.maxlevel.ToString();
             skillIcon.color = Color.white;
+        }
+        else if(currentLevel == skillSO.maxlevel && isUnlocked)
+        {
+            skillLevelText.text = "Изучено" + skillSO.maxlevel.ToString();
         }
         else
         {

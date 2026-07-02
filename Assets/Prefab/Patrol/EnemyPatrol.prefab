@@ -73,6 +73,7 @@ GameObject:
   - component: {fileID: 3021873739893746148}
   - component: {fileID: 3021873739893746149}
   - component: {fileID: 3021873739893746146}
+  - component: {fileID: 5524221755001716184}
   m_Layer: 0
   m_Name: EnemyPatrol
   m_TagString: EnemyPatrol
@@ -161,7 +162,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   clash: {fileID: 3021873739893746146}
-  speed: 4
   enemyPref: {fileID: 6168475565804473518, guid: e1ee2d7af59b1c4468a7ec34f5ef39d7,
     type: 3}
   player: {fileID: 0}
@@ -169,12 +169,11 @@ MonoBehaviour:
   parent: {fileID: 0}
   enemyspawn: {fileID: 0}
   Location: {fileID: 0}
-  run: 1
-  goLeft: 1
-  left: {fileID: 3021873739603015204}
-  right: {fileID: 3021873738765107343}
-  sr: {fileID: 3021873739893746151}
+  animator: {fileID: 5524221755001716184}
+  position: 0
+  morePositions: 0
   bm: {fileID: 0}
+  colliderr: {fileID: 0}
   cameraa: {fileID: 0}
 --- !u!58 &3021873739893746149
 CircleCollider2D:
@@ -288,6 +287,25 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!95 &5524221755001716184
+Animator:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3021873739893746144}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9339785097d70124e84cddbb9a9a52a4, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorControllerStateOnDisable: 0
 --- !u!1 &3021873739949438953
 GameObject:
   m_ObjectHideFlags: 0

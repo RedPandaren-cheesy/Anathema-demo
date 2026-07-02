@@ -7,7 +7,10 @@ public class Journal : MonoBehaviour
     public Text title;
     public Text description;
     public Text reward;
+    public Text rewardXP;
+    public Text progressText;
 
+    public string progress;
     public string titleText;
     public string descriptionText;
     public int xpReward;
@@ -18,8 +21,10 @@ public class Journal : MonoBehaviour
     }
     void Update()
     {
+        progressText.text = progress;
         title.text = titleText;
         description.text = descriptionText;
-        reward.text = xpReward + goldReward.ToString();
+        rewardXP.text = xpReward.ToString() + " Опыта";
+        reward.text = goldReward.ToString() + " Серебрянных";
     }
 }

@@ -19,7 +19,6 @@ public class CampFire : MonoBehaviour
     public Animator playerAnim;
     private MainCameraa ccamera;
     public GameObject campFireMenu;
-    public GameObject skilltree;
     public GameObject map;
     public Animator animator;
     //Быстрое перемещение
@@ -27,17 +26,22 @@ public class CampFire : MonoBehaviour
     public GameObject[] campfireUnActive;
     public CampFire[] CampfirePoint;
     public GameObject[] teleportPoint;
-    public bool[] teleportTrue;
+    public bool teleportTrue;
     public byte number;
+    public byte saveNumber;
     public void Start()
     {
-        sceneKey = SceneManager.GetActiveScene().name + "_AreMark";
-        areMarks = PlayerPrefs.GetInt(sceneKey, 0);
-        StartCoroutine(WaitForSave());
-        animator.SetBool("Active", false);
-        battleplayer = FindObjectOfType<Player>();
         player = FindObjectOfType<Move>();
         ccamera = FindObjectOfType<MainCameraa>();
+        sceneKey = SceneManager.GetActiveScene().name + "_AreMark";
+        areMarks = PlayerPrefs.GetInt(sceneKey, 0);
+        animator.SetBool("Active", false);
+        battleplayer = player.player;
+        StartCoroutine(WaitForSave());
+        if (SceneManager.GetActiveScene().buildIndex == 2)
+        {
+            relax();
+        }
     }
     public void Update()
     {
@@ -51,11 +55,25 @@ public class CampFire : MonoBehaviour
             player.gameObject.transform.position = teleportPoint[number].transform.position;
             player.interaction.SetActive(false);
         }
+        if(teleportTrue)
+        {
+            foreach (var item in CampfirePoint)
+            {
+                item.campfireUnActive[number].SetActive(false);
+                item.campfireButton[number].SetActive(true);
+            }
+        }
     }
     private void OnTriggerStay2D(Collider2D collision)
     {
         if (Input.GetKeyDown(KeyCode.F))
         {
+            if(SceneManager.GetActiveScene().buildIndex == 2)
+            {
+                player.recources = 4;
+            }
+            player.dialogSaver.campFiresSaver[saveNumber] = true;
+            player.player.previousSceneid = 0;
             player.lastCampfire = teleportPoint[number].gameObject.transform;
             player.player.SavePlayer();
             foreach (CampFire campfire in CampfirePoint)
@@ -68,17 +86,11 @@ public class CampFire : MonoBehaviour
             playerAnim.SetBool("PRunDOWN", false);
             playerAnim.SetBool("PRunRIGHT", false);
             playerAnim.SetBool("CampFIRE", true);
-            foreach (var item in CampfirePoint)
-            {
-                item.teleportTrue[number] = true;
-                item.campfireUnActive[number].SetActive(false);
-                item.campfireButton[number].SetActive(true);
-            }
+            teleportTrue = true;
             animator.SetBool("Active", true);
             player.blocked = true;
             ccamera.zoom = true;
             campFireMenu.SetActive(true);
-            //Time.timeScale = 0;
         }
     }
     private void OnTriggerExit2D(Collider2D collision)
@@ -101,7 +113,7 @@ public class CampFire : MonoBehaviour
             campfire.gameObject.SetActive(true);
         }
         exit();
-        if (teleportTrue[point])
+        if (teleportTrue)
         {
             Map();
             player.gameObject.transform.position = teleportPoint[point].transform.position;
@@ -109,6 +121,13 @@ public class CampFire : MonoBehaviour
     }
     public void relax()
     {
+        battleplayer.dagger = 6;
+        battleplayer.potion = battleplayer.potionLimit;
+        player.hp = battleplayer.maxhp;
+        battleplayer.hp = battleplayer.maxhp;
+        battleplayer.stamina = battleplayer.maxStamina;
+        battleplayer.arcana = battleplayer.arcanaMax;
+        /*
         if(player.recources >= 1)
         {
             player.recources -= 1;
@@ -116,9 +135,10 @@ public class CampFire : MonoBehaviour
             battleplayer.potion = battleplayer.potionLimit;
             player.hp = battleplayer.maxhp;
             battleplayer.hp = battleplayer.maxhp;
-            battleplayer.stamina = 100;
+            battleplayer.stamina = battleplayer.maxStamina;
             battleplayer.arcana = battleplayer.arcanaMax;
         }
+        */
     }
     public void exit()
     {
@@ -127,11 +147,9 @@ public class CampFire : MonoBehaviour
             campfire.gameObject.SetActive(true);
         }
         playerAnim.SetBool("CampFIRE", false);
-        animator.SetBool("Active", false);
         player.blocked = false;
         ccamera.zoom = false;
         campFireMenu.SetActive(false);
-        //Time.timeScale = 1;
     }
     public void Map()
     {
@@ -141,20 +159,7 @@ public class CampFire : MonoBehaviour
         }
         else
         {
-            skilltree.SetActive(false);
             map.SetActive(true);
-        }
-    }
-    public void skillTree()
-    {
-        if(skilltree.activeSelf)
-        {
-            skilltree.SetActive(false);
-        }
-        else
-        {
-            map.SetActive(false);
-            skilltree.SetActive(true);
         }
     }
     IEnumerator WaitForSave()

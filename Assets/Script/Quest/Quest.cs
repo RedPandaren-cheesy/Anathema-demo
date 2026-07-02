@@ -10,7 +10,7 @@ public class Quest
     public bool returnQuest;
 
     public string title;
-    public string description;
+    [TextArea(1, 6)] public string description;
     public int xpReward;
     public int goldReward;
 

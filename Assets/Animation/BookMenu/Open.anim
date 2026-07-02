@@ -30,7 +30,7 @@ AnimationClip:
         inWeight: 0.33333334
         outWeight: 0.33333334
       - serializedVersion: 3
-        time: 0.41666666
+        time: 0.43333334
         value: 0.00091553
         inSlope: 0
         outSlope: 0
@@ -58,7 +58,7 @@ AnimationClip:
         inWeight: 0.33333334
         outWeight: 0.33333334
       - serializedVersion: 3
-        time: 0.41666666
+        time: 0.43333334
         value: 3.1287e-10
         inSlope: 0
         outSlope: 0
@@ -97,26 +97,29 @@ AnimationClip:
     - time: 0
       value: {fileID: -8348056231043572380, guid: 4be5b8bb2112af8439e836b5fcb09ec3,
         type: 3}
-    - time: 0.5833333
+    - time: 0.43333334
       value: {fileID: 3313265124598411182, guid: 4be5b8bb2112af8439e836b5fcb09ec3,
         type: 3}
-    - time: 0.68333334
+    - time: 0.51666665
       value: {fileID: 3692021834757498472, guid: 4be5b8bb2112af8439e836b5fcb09ec3,
         type: 3}
-    - time: 0.78333336
+    - time: 0.6166667
       value: {fileID: 1213405619817101829, guid: 4be5b8bb2112af8439e836b5fcb09ec3,
         type: 3}
-    - time: 0.9
+    - time: 0.75
       value: {fileID: 1357473992665923517, guid: 4be5b8bb2112af8439e836b5fcb09ec3,
         type: 3}
-    - time: 1.0166667
+    - time: 0.9
       value: {fileID: 4530323360188020580, guid: 4be5b8bb2112af8439e836b5fcb09ec3,
         type: 3}
-    - time: 1.1166667
+    - time: 1
       value: {fileID: -6332857181736660440, guid: 4be5b8bb2112af8439e836b5fcb09ec3,
         type: 3}
-    - time: 1.2166667
+    - time: 1.1166667
       value: {fileID: 2898188005751258319, guid: 4be5b8bb2112af8439e836b5fcb09ec3,
+        type: 3}
+    - time: 1.25
+      value: {fileID: -9104212565114388724, guid: 4be5b8bb2112af8439e836b5fcb09ec3,
         type: 3}
     - time: 1.3333334
       value: {fileID: -9104212565114388724, guid: 4be5b8bb2112af8439e836b5fcb09ec3,
@@ -170,6 +173,7 @@ AnimationClip:
     - {fileID: -6332857181736660440, guid: 4be5b8bb2112af8439e836b5fcb09ec3, type: 3}
     - {fileID: 2898188005751258319, guid: 4be5b8bb2112af8439e836b5fcb09ec3, type: 3}
     - {fileID: -9104212565114388724, guid: 4be5b8bb2112af8439e836b5fcb09ec3, type: 3}
+    - {fileID: -9104212565114388724, guid: 4be5b8bb2112af8439e836b5fcb09ec3, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
@@ -204,7 +208,7 @@ AnimationClip:
         inWeight: 0.33333334
         outWeight: 0.33333334
       - serializedVersion: 3
-        time: 0.41666666
+        time: 0.43333334
         value: 0.00091553
         inSlope: 0
         outSlope: 0
@@ -232,7 +236,7 @@ AnimationClip:
         inWeight: 0.33333334
         outWeight: 0.33333334
       - serializedVersion: 3
-        time: 0.41666666
+        time: 0.43333334
         value: 3.1287e-10
         inSlope: 0
         outSlope: 0

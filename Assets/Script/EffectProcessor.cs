@@ -8,6 +8,7 @@ public class EffectProcessor : MonoBehaviour
     public int effectLevelPoisoned;
     public int effectLevelDisorentation;
     public int effectLevelBleed;
+    public int effectLevelFrozen;
     public Unit player;
     public Unit enemy;
     public void process(Unit unit)
@@ -18,7 +19,7 @@ public class EffectProcessor : MonoBehaviour
         foreach (var effect in keys)
         {
             int count = unit.effects[effect];
-            Debug.Log(effect + ": " + count);
+            //Debug.Log(effect + ": " + count);
 
             if (count > 0)
             {
@@ -34,10 +35,10 @@ public class EffectProcessor : MonoBehaviour
         { 
             case Effects.IGNITED:
                 unit.hp -= 10;
-                Debug.Log("Горит");
                 break;
             case Effects.FROZEN:
-                unit.battleManager.NextTurn();
+                unit.canTurn = false;
+                unit.stamina -= 5 * effectLevelFrozen;
                 break;
             case Effects.DISORENTATION:
                 unit.missMax = 90 - effectLevelDisorentation * 10;
@@ -49,8 +50,7 @@ public class EffectProcessor : MonoBehaviour
                 unit.stamina -= 10 * effectLevelPoisoned;
                 break;
             case Effects.BLEED:
-                Debug.Log("WASBLEED");
-                unit.hp -= 10 * effectLevelBleed;
+                unit.hp -= 5 + 5 * effectLevelBleed;
                 break;
             default:
                 break;

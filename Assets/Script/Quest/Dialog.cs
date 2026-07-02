@@ -10,16 +10,22 @@ public class Dialog : MonoBehaviour
     public QuestGiver questGiver;
     public Move player;
     public Player battlePlayer;
+    public EnemyPatrol enemyPatrol;
     public GameObject[] location;
-    public Button yourButton;
     public QuestGiver targetObject;
     public Animator fade;
+    public CharacterTest characterTest;
+    public GameObject gameObjecToOn;
     //Торговля
     public Text coinText;
     public Text[] textLevel;
 
     private void Start()
     {
+        if(SceneManager.GetActiveScene().buildIndex == 6 && player.arcana)
+        {
+            Destroy(gameObject);
+        }
         if(textLevel.Length > 0)
         {
             textLevel[0].text = "Уровень: " + battlePlayer.level[0].ToString();
@@ -50,7 +56,7 @@ public class Dialog : MonoBehaviour
             textLevel[0].text = "Уровень: " + battlePlayer.level[0].ToString();
             if (battlePlayer.level[0] == 3)
             {
-                textLevel[0].text = "Уровень: максимальный";
+                textLevel[0].text = "Уровень: МАКС.";
             }
         }
     }
@@ -61,11 +67,11 @@ public class Dialog : MonoBehaviour
             player.coin -= 80;
             battlePlayer.level[1] += 1;
             battlePlayer.potionLimit += 1;
-            battlePlayer.hpHeal += 5;
+            battlePlayer.hpHeal += 20;
             textLevel[1].text = "Уровень: " + battlePlayer.level[1].ToString();
             if (battlePlayer.level[1] == 3)
             {
-                textLevel[1].text = "Уровень: максимальный";
+                textLevel[1].text = "Уровень: МАКС.";
             }
         }
     }
@@ -82,8 +88,8 @@ public class Dialog : MonoBehaviour
             }
             else if (battlePlayer.level[4] >= 5)
             {
-                battlePlayer.FinalBlock = true;
-                textLevel[4].text = "Уровень: максимальный";
+               // battlePlayer.FinalBlock = true;
+                textLevel[4].text = "Уровень: МАКС.";
             }
         }
     }
@@ -95,13 +101,13 @@ public class Dialog : MonoBehaviour
             battlePlayer.level[2] += 1;
             if (battlePlayer.level[2] < 5)
             {
-                battlePlayer.resistHeal += 10;
+                battlePlayer.resistHeal += 15;
                 textLevel[2].text = "Уровень: " + battlePlayer.level[2].ToString();
             }
             else if (battlePlayer.level[2] >= 5)
             {
-                battlePlayer.FinalBlock = true;
-                textLevel[2].text = "Уровень: максимальный";
+                //battlePlayer.FinalBlock = true;
+                textLevel[2].text = "Уровень: МАКС.";
             }
         }
     }
@@ -110,34 +116,10 @@ public class Dialog : MonoBehaviour
         if (player.coin >= 100 && player.maxLight == false)
         {
             battlePlayer.level[3] += 1;
-            textLevel[3].text = "Уровень: максимальный";
+            textLevel[3].text = "Уровень: МАКС.";
             player.coin -= 100;
             player.maxLight = true;
         }
-    }
-    void OnButtonClick(QuestGiver obj)
-    {
-        questGiver.AcceptQuest();
-    }
-    public void GiveQuest()
-    {
-
-        if (yourButton != null)
-        {
-            yourButton.onClick.AddListener(() => OnButtonClick(targetObject));
-        }
-        if (questGiver != null)
-        {
-            questGiver.OpenQuestWindow();
-        }
-        else
-        {
-            Debug.LogError("QuestGiver is not assigned.");
-        }
-    }
-    public void GiveFencing()
-    {
-        player.fencing = true;
     }
     public void GiveSkill()
     {
@@ -158,7 +140,7 @@ public class Dialog : MonoBehaviour
     {
         player.EndQuest();
     }
-    public void GiveKey(int item)
+    public void GiveItem(int item)
     {
         if(item == 0)
         {
@@ -168,26 +150,49 @@ public class Dialog : MonoBehaviour
         {
             player.book = true;
         }
+        if (item == 2)
+        {
+            player.arcana = true;
+        }
+        if (item == 3)
+        {
+            player.storageKey = true;
+        }
     }
     public void StartOfGame()
     {
-        Debug.Log("Метод");
-        fade.SetTrigger("WhiteFade");
         StartCoroutine(DialogScene());
     }
-    public void NextLocation(int id)
+    public void CutScene()
     {
-        SceneManager.LoadScene(id);
+        if (SceneManager.GetActiveScene().buildIndex == 7)
+        {
+            characterTest.ccamera.zoom = false;
+        }
+        fade.SetTrigger("BattleFade");
+        StartCoroutine(IECutScene());
+    }
+    public void NextLocation(byte id)
+    {
+        StartCoroutine(NextLocationEnum(id));
+    }
+    IEnumerator NextLocationEnum(byte idScene)
+    {
+        yield return new WaitForSeconds(1f);
+        SceneManager.LoadScene(idScene);
+    }
+    IEnumerator IECutScene()
+    {
+        yield return new WaitForSeconds(2f);
+        location[2].SetActive(true);
+        yield return new WaitForSeconds(0.2f);
+        location[0].SetActive(false);
     }
     IEnumerator DialogScene()
     {
-        yield return new WaitForSeconds(4f);
-        //fade.gameObject.SetActive(false);
-        if (location[0] != null)
-        {
-            location[0].SetActive(false);
-            location[1].SetActive(true);
-        }
-        //player.gameObject.transform.position = teleport.position;
+        player.mainCameraa.zoom = true;
+        fade.SetTrigger("WhiteFade");
+        yield return new WaitForSeconds(5f);
+        location[1].SetActive(true);
     }
 }

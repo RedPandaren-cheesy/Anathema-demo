@@ -192,6 +192,7 @@ MonoBehaviour:
   position: 0
   morePositions: 0
   bm: {fileID: 0}
+  colliderr: {fileID: 0}
   cameraa: {fileID: 0}
 --- !u!58 &1530282417727428034
 CircleCollider2D:

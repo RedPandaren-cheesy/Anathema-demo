@@ -10,20 +10,24 @@ public class NextScene : MonoBehaviour
     public bool nextlocation;
     public int id;
     public bool canGo = true;
-    public bool nextScene = true;
     public bool giveResourses;
     public int levelResourses = 2;
-    public GameObject teleportObject;
+    //public GameObject teleportObject;
     public GameObject hint;
     public Animator anim;
     public Text text;
     public Animator fade;
     public Move player;
+    public Transform spawnObject;
     private void Start()
     {
         if (SceneManager.GetActiveScene().buildIndex == 2 && player.fencing == true)
         {
             canGo = true;
+        }
+        if (player.player.previousSceneid >= 2 && player.player.previousSceneid == id)
+        {
+            player.transform.position = spawnObject.transform.position;
         }
     }
     private void OnTriggerStay2D(Collider2D collision)
@@ -35,9 +39,9 @@ public class NextScene : MonoBehaviour
             {
                 if (Input.GetKey(KeyCode.F))
                 {
-                    if (nextScene == false)
+                    if (nextlocation == false)
                     {
-                        player.gameObject.transform.position = teleportObject.transform.position;
+                        //player.gameObject.transform.position = teleportObject.transform.position;
                     }
                     if (nextlocation)
                     {
@@ -60,13 +64,18 @@ public class NextScene : MonoBehaviour
     {
         if (nextlocation && collision.gameObject.CompareTag("Player") && canGo)
         {
-            //hint.SetActive(false);
             anim.SetTrigger("end");
             anim.SetBool("Active", true);
         }
     }
     public void NextScenee()
     {
+        player.player.previousSceneid = SceneManager.GetActiveScene().buildIndex;
+        if(id != 7)
+        {
+            player.player.sceneid = id;
+        }
+        //player.player.campfire = new Vector3(0, 0, 0);
         if (id != 5)
         {
             if(giveResourses)
@@ -85,6 +94,10 @@ public class NextScene : MonoBehaviour
     IEnumerator Fade()
     {
         yield return new WaitForSeconds(3f);
+        if(SceneManager.GetActiveScene().buildIndex != 0 && SceneManager.GetActiveScene().buildIndex != 7)
+        {
+            player.player.SavePlayer();
+        }
         SceneManager.LoadScene(id);
     }
 }

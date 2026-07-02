@@ -9,14 +9,15 @@ public class QuestGiver : MonoBehaviour
 
     public Move player;
 
-    public GameObject questWindow;
+    //public GameObject questWindow;
     public Text titleText;
     public Text decriptionText;
     public Text experienceText;
     public Text goldText;
+    public Text goalText;
 
-    public Journal[] note;
-    private int numberNote;
+    //public Journal[] note;
+    private int numberNote = 0;
     //0 - title
     //1 - description
     //2 - 
@@ -25,7 +26,7 @@ public class QuestGiver : MonoBehaviour
     public void OpenQuestWindow()
     {
 
-        questWindow.SetActive(true);
+        //questWindow.SetActive(true);
         titleText.text = quest.title;
         decriptionText.text = quest.description;
         experienceText.text = quest.xpReward.ToString() + " Опыт";
@@ -34,10 +35,9 @@ public class QuestGiver : MonoBehaviour
 
     public void AcceptQuest()
     {
-        note[numberNote].titleText = quest.title;
-        note[numberNote].descriptionText = quest.description;
-        note[numberNote].reward.text = quest.goldReward.ToString();
-        numberNote += 1;
+        player.hint.SetTrigger("OnlyOne");
+        player.textHint.text = "Получена новая задача.";
+        //numberNote += 1;
         Dialog buttonHandler = GetComponent<Dialog>();
         if (buttonHandler != null)
         {
@@ -61,7 +61,7 @@ public class QuestGiver : MonoBehaviour
             //GPT
         }
 
-        questWindow.SetActive(false);
+        //questWindow.SetActive(false);
     }
 
 }

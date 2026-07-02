@@ -59,6 +59,21 @@ public class SkillManager : MonoBehaviour
             case "FinalUpgradePoisonedAttack":
                 player.poisonedAttackFinal = true;
                 break;
+            case "VampiricAttack":
+                player.vampiricSkillLevel += 1;
+                break;
+            case "BloodyDischarge":
+                player.bloodyDischargeLevel += 1;
+                break;
+            case "IgniteAttack":
+                player.effectLevelIgnited += 1;
+                break;
+            case "FrozenAttack":
+                player.frozenSkillLevel += 1;
+                break;
+            case "FrozenAttackFinal":
+                player.frostAttackFinal = true;
+                break;
             default:
                 Debug.LogWarning("Unknown skill:" + skillName);
                 break;

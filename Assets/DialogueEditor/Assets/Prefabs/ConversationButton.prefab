@@ -196,13 +196,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.9019608}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.9019608}
   m_RaycastTarget: 1
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2071940147993146435, guid: 6890d6daaecdc3e4ba0b5fb8aed4d1e4,
+  m_Sprite: {fileID: -7914174443776809512, guid: 9a558c771e7e10e49b9f5bc77555917e,
     type: 3}
   m_Type: 0
   m_PreserveAspect: 0

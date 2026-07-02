@@ -29,9 +29,16 @@ public class QuestGoal
             currentAmount++;
         }
     }
+    public void ArtifactFound()
+    {
+        if (goalType == GoalType.Artifact)
+        {
+            currentAmount++;
+        }
+    }
     public void FindLocation()
     {
-        if(goalType == GoalType.FindLocation)
+        if(goalType == GoalType.Find)
         {
             currentAmount++;
         }
@@ -41,5 +48,6 @@ public enum GoalType
 {
     Kill,
     Gathering,
-    FindLocation
+    Artifact,
+    Find
 }

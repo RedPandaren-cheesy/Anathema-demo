@@ -1306,7 +1306,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4589399652494010504}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 4.537145, y: 4.9744587, z: 0}
+  m_LocalPosition: {x: -3.556, y: 6.602, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 1}
   m_Children:
   - {fileID: 4589399653940894173}
@@ -1377,45 +1377,71 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0777e993c1c253144bc6572e1098d841, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  nameUnit: 
+  actionsText: {fileID: 4589399654145940680}
+  targetUnit: {fileID: 0}
   effectLevelIgnited: -1
   effectLevelPoisoned: -1
   effectLevelDisorentation: -1
   effectLevelBleed: -1
   effectLevelPiercingBlow: -1
+  vampiricSkillLevel: 0
+  frozenSkillLevel: 0
+  bloodyDischargeLevel: 0
   blocked: 0
+  frostAttackFinal: 0
   piercingBlowFinal: 0
   bluntImpactFinal: 0
   slashFinal: 0
   poisonedAttackFinal: 0
+  stateParry: 0
+  parrySpell: 0
+  parryTrigger: 0
+  player: 0
   arcana: 0
+  arcanaMax: 0
   xp: 0
   missMax: 100
   Miss: 0
+  maxStamina: 100
   stamina: 100
+  restoredStamina: 30
   hpHeal: 0
   hp: 200
   maxhp: 200
   dmg: 10
   resist: 0
+  resistHeal: 0
   textHP: {fileID: 4589399654176603093}
   hpslider: {fileID: 4589399652503618597}
   textStamina: {fileID: 4589399652468770687}
-  staminaslider: {fileID: 4589399653626510013}
   battleManager: {fileID: 4589399653350450344}
+  damageSpriteRender: {fileID: 0}
+  anim: {fileID: 4589399652494010516}
+  particleBleed: {fileID: 0}
+  particlePoison: {fileID: 0}
+  effectsSprites: []
+  dagger: 0
+  potionLimit: 3
+  potion: 0
+  final: 1
+  campfire: {x: 0, y: 0, z: 0}
+  currentSaveSlot: 0
   allSkillslot: []
   sceneid: 1
-  actionsText: {fileID: 4589399654145940680}
-  skillPoint: 0
+  level: 
+  textResources: []
   textAcana: {fileID: 4589399653227085423}
-  arcanaslider: {fileID: 4589399653465619437}
-  skillTreeManager: {fileID: 0}
-  anim: {fileID: 4589399652494010516}
+  sliders: []
   moveplayer: {fileID: 0}
   attackButtons:
   - {fileID: 4589399652178975979}
   - {fileID: 4589399652280904168}
   - {fileID: 4589399653480292948}
   - {fileID: 4589399652602976892}
+  arcanaButtons: []
+  arcanaParticle: []
+  bloodSwordMenu: {fileID: 0}
 --- !u!95 &4589399652494010516
 Animator:
   serializedVersion: 3
@@ -3950,14 +3976,25 @@ MonoBehaviour:
   enemy: {fileID: 0}
   player: {fileID: 4589399652494010519}
   mplayer: {fileID: 0}
+  playerEffectsText: []
+  enemyEffectsText: []
+  playerEffectsLevelText: []
+  enemyEffectsLevelText: []
   Pturn: 1
   Eturn: 0
+  arcanaLocked: []
   SpellWindow: {fileID: 4589399652489008936}
   attackWindow: {fileID: 4589399653021289970}
+  windows: []
   Location: {fileID: 0}
+  arena: []
+  arenaNumber: 0
   enemyHP: {fileID: 4589399653083079236}
   Eslider: {fileID: 4589399653290408319}
+  EResistSlider: {fileID: 0}
   effectProcessor: {fileID: 4589399653350450358}
+  mainCamera: {fileID: 0}
+  objectt: {fileID: 0}
 --- !u!114 &4589399653350450358
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3974,6 +4011,7 @@ MonoBehaviour:
   effectLevelPoisoned: 0
   effectLevelDisorentation: 0
   effectLevelBleed: 0
+  effectLevelFrozen: 0
   player: {fileID: 4589399652494010519}
   enemy: {fileID: 0}
 --- !u!1 &4589399653401822357
@@ -12514,6 +12552,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7124035859371063013, guid: 17b9abca0b3ac884c9b2de8441ad6adc,
+        type: 3}
+      propertyPath: battleManager
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 7124035859371063014, guid: 17b9abca0b3ac884c9b2de8441ad6adc,
         type: 3}
       propertyPath: m_Name
@@ -12678,6 +12721,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 406952583101340101, guid: 7bd0f8d2d7ae83940b19c4852db6c7a0,
+        type: 3}
+      propertyPath: battleManager
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 406952583101340102, guid: 7bd0f8d2d7ae83940b19c4852db6c7a0,
         type: 3}

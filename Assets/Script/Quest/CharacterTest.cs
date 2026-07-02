@@ -7,19 +7,22 @@ using System.Linq;
 
 public class CharacterTest : MonoBehaviour
 {
-    public NPCConversation fisrtConversation;
-    public NPCConversation myConversation;
-    public NPCConversation[] questConversation;
-    public bool tumbler;
-    public bool reusable;
+    public DialogScript dialogScript;
+    public bool disposable;
+    public bool requiredDialog;
     public bool activequest;
     public bool firstDialog;
     public string questTitleToBlockDialog;
+    public GameObject dialogWindow;
     public Move player;
-    private MainCameraa ccamera;
+    [SerializeField]public MainCameraa ccamera;
     public Animator fade;
+    private QuestGiver questGiver;
+    //public bool testBool;
     public void Start()
     {
+        questGiver = GetComponent<QuestGiver>();
+        dialogScript = GetComponent<DialogScript>();    
         if (player == null)
         {
             player = FindObjectOfType<Move>();
@@ -29,71 +32,134 @@ public class CharacterTest : MonoBehaviour
     private void OnMouseOver()
     {
         //OnMouseOver работает когда мышка наведена на коллайдер объекта
-        if (Input.GetMouseButtonDown(0))
+    }
+    private void Update()
+    {
+        if(questGiver != null)
         {
-            //ConversationManager.Instance.StartConversation(myConversation);
+            if (player.activeQuests.Any(q => q.title == "Поход за провизией" && q.isActive == false)&& questGiver.quest.title == "Жабры в сделку не входили")
+            {
+                activequest = true;
+            }
+            if (player.activeQuests.Any(q => q.title == questGiver.quest.title && q.isActive == false))
+            {
+                activequest = false;
+            }
+        }
+    }
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.GetComponent<Move>())
+        {
+            if (requiredDialog)
+            {
+                StartDefaultDialog();
+            }
+            if (firstDialog && player.dialogSaver.firstDialogsSaver[dialogScript.numberDialog])
+            {
+                DialogRoutine();
+                dialogScript.typeOfDialog[1] = true;
+            }
+            else
+            {
+                if (questGiver != null && activequest)
+                {
+                    if (activequest == true && !player.activeQuests.Any(q => q.title == questGiver.quest.title))//Квестовый диалог начало
+                    {
+                        DialogRoutine();
+                        dialogScript.typeOfDialog[2] = true;
+                        //activequest = false;
+                        return;
+                    }
+                    if (player.activeQuests.Any(q => q.returnQuest) && player.activeQuests.Any(q => q.title == questGiver.quest.title))
+                    {
+                        DialogRoutine();
+                        dialogScript.typeOfDialog[3] = true;
+                        return;
+                    }
+                    else if (player.activeQuests.Any(q => q.title == questGiver.quest.title && q.isActive))//Обычый диалог если есть активный квест
+                    {
+                        DialogRoutine();
+                        dialogScript.typeOfDialog[4] = true;
+                        return;
+                    }
+                }
+                if (activequest == false) //Обычный диалог если нету квестов
+                {
+                    StartDefaultDialog();
+                }
+            }
         }
     }
     private void OnTriggerStay2D(Collider2D collision)
     {
-        if(collision.gameObject.tag == "Player")
+        if (collision.GetComponent<Move>())
         {
-            if (firstDialog)
+            if (requiredDialog)
             {
-                if (Input.GetKeyDown(KeyCode.F))//Первый диалог
+                StartDefaultDialog();
+            }
+            else if(Input.GetKeyDown(KeyCode.F))
+            {
+                if (firstDialog && player.dialogSaver.firstDialogsSaver[dialogScript.numberDialog])
                 {
-                    ccamera.zoom = true;
-                    ConversationManager.Instance.StartConversation(fisrtConversation);
-                    player.blocked = true;
-                    firstDialog = false;
+                    DialogRoutine();
+                    dialogScript.typeOfDialog[1] = true;
+                }
+                else
+                {
+                    if (questGiver != null && activequest)
+                    {
+                        if (activequest == true && !player.activeQuests.Any(q => q.title == questGiver.quest.title))//Квестовый диалог начало
+                        {
+                            DialogRoutine();
+                            dialogScript.typeOfDialog[2] = true;
+                            //activequest = false;
+                            return;
+                        }
+                        if (player.activeQuests.Any(q => q.returnQuest) && player.activeQuests.Any(q => q.title == questGiver.quest.title))
+                        {
+                            DialogRoutine();
+                            dialogScript.typeOfDialog[3] = true;
+                            return;
+                        }
+                        else if (player.activeQuests.Any(q => q.title == questGiver.quest.title && q.isActive))//Обычый диалог если есть активный квест
+                        {
+                            DialogRoutine();
+                            dialogScript.typeOfDialog[4] = true;
+                            return;
+                        }
+                    }
+                    if (activequest == false) //Обычный диалог если нету квестов
+                    {
+                        StartDefaultDialog();
+                    }
                 }
             }
-            else
-            {
-                if (Input.GetKeyDown(KeyCode.F) && activequest == true && !player.activeQuests.Any(q => q.title == questTitleToBlockDialog))//Квестовый диалог начало
-                {
-                    ccamera.zoom = true;
-                    ConversationManager.Instance.StartConversation(questConversation[0]);
-                    player.blocked = true;
-                    //activequest = false;
-                    return;
-                }
-                if (Input.GetKeyDown(KeyCode.F) && player.activeQuests.Any(q => q.returnQuest))//Квестовый диалог конец
-                {
-                    ccamera.zoom = true;
-                    ConversationManager.Instance.StartConversation(questConversation[1]);
-                    player.blocked = true;
-                    return;
-                }
-                if (Input.GetKeyDown(KeyCode.F) && player.activeQuests.Any(q => q.title == questTitleToBlockDialog))//Обычый диалог если есть квесты
-                {
-                    ccamera.zoom = true;
-                    ConversationManager.Instance.StartConversation(myConversation);
-                    player.blocked = true;
-                    Debug.Log("Квест уже активен — основной диалог не запускается");
-                    return;
-                }
-                else if (!activequest && Input.GetKeyDown(KeyCode.F)) //Обычный диалог если нету квестов
-                {
-                    ccamera.zoom = true;
-                    ConversationManager.Instance.StartConversation(myConversation);
-                    player.blocked = true;
-                }
-                if (tumbler && reusable && myConversation != null)//одноразовый диалог
-                {
-                    ccamera.zoom = true;
-                    player.blocked = true;
-                    ConversationManager.Instance.StartConversation(myConversation);
-                    reusable = false;
-                    Destroy(gameObject);
-                }
-            }
+            
         }
     }
-    public void Teleport()
+    public void ActivateQuest()
     {
-        Vector3 место = new Vector3(3f, 0f, 0f);
-        player.transform.position = transform.position + место;
+        activequest = true;
+    }
+    private void DialogRoutine()
+    {
+        ccamera.zoom = dialogScript.isZoom;
+        dialogWindow.SetActive(true);
+        dialogScript.activeDialog = true;
+        player.blocked = true;
+    }
+    public void StartDefaultDialog(float waitForNewDialog = 0)
+    {
+        StartCoroutine(WaitForDialogStart(waitForNewDialog));
+    }
+    IEnumerator WaitForDialogStart(float u)
+    {
+        yield return new WaitForSeconds(u);
+        dialogWindow.SetActive(true);
+        dialogScript.typeOfDialog[0] = true;
+        DialogRoutine();
     }
     public void StartOfGame()
     {
@@ -114,7 +180,6 @@ public class CharacterTest : MonoBehaviour
     IEnumerator DialogScene()
     {
         yield return new WaitForSeconds(3f);
-        Debug.Log("Корутина");
         SceneManager.LoadScene(2);
     }
 }
